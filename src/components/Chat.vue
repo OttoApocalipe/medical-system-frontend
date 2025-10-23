@@ -155,35 +155,4 @@ export default {
 
 <style scoped>
 @import "../assets/css/chat.css";
-
-/* 三个点闪烁动画 */
-.thinking {
-  display: flex;
-  gap: 4px;
-}
-
-.thinking span {
-  width: 6px;
-  height: 6px;
-  background-color: #e5e5ea;
-  border-radius: 50%;
-  display: inline-block;
-  animation: blink 1s infinite;
-}
-
-.thinking span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.thinking span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes blink {
-  0%, 80%, 100% {
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-}
 </style>

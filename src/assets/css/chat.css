@@ -9,6 +9,7 @@
   overflow: hidden;
 }
 
+/* === Header === */
 .chat-header {
   padding: 12px 16px;
   border-bottom: 1px solid #ddd;
@@ -17,6 +18,7 @@
   font-size: 18px;
 }
 
+/* === Message List === */
 .chat-messages {
   flex: 1;
   padding: 16px;
@@ -25,7 +27,7 @@
 }
 
 .chat-message {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   display: flex;
 }
 
@@ -41,24 +43,99 @@
   max-width: 70%;
   white-space: pre-wrap;
   word-wrap: break-word;
-  padding: 8px 12px;
-  border-radius: 12px;
-  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+/* === Human Message === */
 .chat-message.human .message-content {
   background-color: #0084ff;
-  color: white;
-  border-bottom-right-radius: 0;
+  color: #fff;
+  border-bottom-right-radius: 4px;
 }
 
+/* === AI 消息框 === */
 .chat-message.ai .message-content {
-  background-color: #cfcfd9;
-  color: black;
-  border-bottom-left-radius: 0;
+  background-color: #e5e5ea;
+  color: #000;
+  border-bottom-left-radius: 4px;
+  padding: 8px 14px; /* ↓ 原 2px 16px，改为略微均衡的内边距 */
+  line-height: 1.45; /* ↓ 原 1.6，缩小行距 */
+  max-width: 70%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 15px;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-/* 输入区 */
+/* === Markdown 内部排版（紧凑版）=== */
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+  font-weight: bold;
+  margin: 6px 0 3px; /* ↓ 原 10px 0 6px */
+  line-height: 1.3;
+}
+
+.message-content p {
+  margin: 3px 0; /* ↓ 原 6px 0 */
+}
+
+.message-content ul,
+.message-content ol {
+  margin: 3px 0 3px 18px; /* ↓ 原 6px 0 6px 20px */
+}
+
+.message-content code {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: #d63384;
+  padding: 1px 4px; /* ↓ 内间距更紧凑 */
+  border-radius: 4px;
+  font-family: Consolas, monospace;
+}
+
+.message-content pre {
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 10px 12px; /* ↓ 原 12px 14px */
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: Consolas, monospace;
+  margin: 6px 0; /* ↓ 原 10px 0 */
+}
+
+.message-content a {
+  color: #0084ff;
+  text-decoration: underline;
+}
+
+.message-content table {
+  border-collapse: collapse;
+  margin: 6px 0; /* ↓ 原 8px 0 */
+  width: 100%;
+}
+
+.message-content th,
+.message-content td {
+  border: 1px solid #ccc;
+  padding: 4px 8px; /* ↓ 原 6px 10px */
+  text-align: left;
+}
+
+.message-content blockquote {
+  border-left: 3px solid #ccc; /* ↓ 原 4px */
+  padding-left: 8px; /* ↓ 原 10px */
+  color: #555;
+  margin: 5px 0; /* ↓ 原 8px 0 */
+  font-style: italic;
+}
+
+
+/* === 输入框 === */
 .chat-input {
   display: flex;
   padding: 8px;
@@ -90,54 +167,35 @@
   background-color: #006bbd;
 }
 
-/* === Markdown 样式支持 === */
-.message-content h1,
-.message-content h2,
-.message-content h3 {
-  font-weight: bold;
-  margin: 8px 0 4px;
+/* === 思考动画 === */
+.thinking {
+  display: flex;
+  gap: 4px;
+  align-items: center;
 }
 
-.message-content p {
-  margin: 6px 0;
+.thinking span {
+  width: 7px;
+  height: 7px;
+  background-color: #cfcfd9;
+  border-radius: 50%;
+  display: inline-block;
+  animation: blink 1.2s infinite;
 }
 
-.message-content ul,
-.message-content ol {
-  margin-left: 18px;
+.thinking span:nth-child(2) {
+  animation-delay: 0.2s;
 }
 
-.message-content code {
-  background-color: #f0f0f0;
-  color: #c7254e;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-family: Consolas, monospace;
+.thinking span:nth-child(3) {
+  animation-delay: 0.4s;
 }
 
-.message-content pre {
-  background-color: #2d2d2d;
-  color: #f8f8f2;
-  padding: 10px;
-  border-radius: 8px;
-  overflow-x: auto;
-  font-family: Consolas, monospace;
-  margin: 8px 0;
+@keyframes blink {
+  0%, 80%, 100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
 }
-
-.message-content a {
-  color: #0084ff;
-  text-decoration: underline;
-}
-
-.message-content table {
-  border-collapse: collapse;
-  margin: 8px 0;
-}
-
-.message-content th,
-.message-content td {
-  border: 1px solid #ccc;
-  padding: 6px 10px;
-}
-
