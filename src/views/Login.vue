@@ -20,9 +20,10 @@
 </template>
 
 <script>
-import { ref } from "vue";
-import axios from "axios";
+import { ref, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
+// 封装好的请求发送工具
+import request from "../utils/request"
 
 export default {
   name: "Login",
@@ -44,8 +45,8 @@ export default {
 
       try {
         sendingCode.value = true;
-        await axios.post("/api/login/send-code", { email: email.value });
-        alert("验证码已发送，请注意查收");
+        const res = await request.post("/login/send-code", { email: email.value });
+        alert(res.message);
 
         // 开启倒计时
         countdown.value = 60;
@@ -60,8 +61,9 @@ export default {
           }
         }, 1000);
       } catch (err) {
+        console.log(err);
         sendingCode.value = false;
-        alert(err.response?.data?.detail || "发送验证码失败");
+        alert(err.response?.data?.message || "发送验证码失败");
       }
     };
 
@@ -72,23 +74,40 @@ export default {
       }
 
       try {
-        const result = await axios.post("/api/login/authenticate", {
+        const result = await request.post("/login/authenticate", {
           email: email.value,
           code: code.value,
         });
-
-        if (result.data.success) {
+        // 后端返回格式 ：
+        // {
+        //   "success": true,
+        //   "message": "string",
+        //   "user_id": 0,
+        //   "access_token": "string",
+        //   "token_type": "bearer"
+        // }
+        if (result.success) {
           //登录成功
-          localStorage.setItem("isLoggedIn", "true");
-          localStorage.setItem("user_id", result.data.user_id);
+          localStorage.setItem("access_token", result.access_token);
+          localStorage.setItem("user_id", result.user_id);
           router.push("/");
         } else {
-          alert(result.data.message || "登录失败");
+          alert(result.message || "登录失败");
         }
       } catch (err) {
-        alert(err.response?.data?.detail || "登录失败");
+        alert(err.response?.data?.message || "登录失败");
       }
     };
+
+    // 组件销毁时，清除定时器
+    const cleanup = () => {
+      if (timer) clearInterval(timer)
+    };
+    window.addEventListener('beforeunload', cleanup)
+    onUnmounted(() => {
+      cleanup();
+      window.removeEventListener('beforeunload', cleanup)
+    });
 
     return {
       email,

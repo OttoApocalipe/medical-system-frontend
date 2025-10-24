@@ -18,7 +18,8 @@
 import { ref, reactive, onMounted } from "vue";
 import Sidebar from "../components/Sidebar.vue";
 import Chat from "../components/Chat.vue";
-import axios from "axios";
+// 封装好的请求发送工具
+import request from "../utils/request";
 
 export default {
   components: { Sidebar, Chat },
@@ -31,10 +32,9 @@ export default {
     // 拉取所有 session
     const loadSessions = async () => {
       try {
-        const res = await axios.post("/api/sessions/list", {
-          user_id: userId,
-        });
-        sessions.value = res.data.data || [];
+        const res = await request.post("/sessions/list",{});
+        console.log(res)
+        sessions.value = res.data || [];
 
         // 确保 currentSessionId 在 sessions 中
         if (!sessions.value.find((s) => s.session_id === currentSessionId.value)) {
@@ -44,21 +44,25 @@ export default {
         }
       } catch (err) {
         console.error("加载会话失败:", err);
+        alert("加载会话失败: " + (err.response?.data?.message || "网络错误"));
       }
     };
 
     // 加载某个 session 的历史消息
     const loadHistory = async (sessionId) => {
-      if (!sessionId || chatHistories[sessionId]) return; // 已有就不重复拉
+      if (!sessionId || chatHistories[sessionId]) return; //
       try {
-        const res = await axios.post("/api/history", { session_id: sessionId });
-        chatHistories[sessionId] = (res.data.data || []).map((msg) => ({
+        const res = await request.post("/history", {
+          session_id: sessionId
+        });
+        chatHistories[sessionId] = (res.data || []).map((msg) => ({
           id: msg.id || crypto.randomUUID(),
           type: msg.type === "AIMessage" ? "ai" : "human",
           content: msg.content,
         }));
       } catch (err) {
         console.error("加载历史消息失败:", err);
+        alert("加载历史消息失败: " + (err.response?.data?.detail || "网络错误"));
         chatHistories[sessionId] = [];
       }
     };
@@ -98,8 +102,5 @@ export default {
 </script>
 
 <style scoped>
-.home-container {
-  display: flex;
-  height: 100vh;
-}
+@import "../assets/css/home.css";
 </style>

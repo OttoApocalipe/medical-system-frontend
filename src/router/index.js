@@ -23,7 +23,7 @@ const router = createRouter({
 
 // 路由守卫：未登录重定向到 login
 router.beforeEach((to, from, next) => {
-  const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+  const isLoggedIn = !!localStorage.getItem("access_token");
   // 使用可选链 ?. 避免 meta 未定义时报错
   if (to.meta?.requiresAuth && !isLoggedIn) {
     next("/login");

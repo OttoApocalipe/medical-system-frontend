@@ -45,10 +45,11 @@
 
 <script>
 import { ref, watch, nextTick, computed } from "vue";
-import axios from "axios";
 import { v4 as uuidv4 } from "uuid";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
+// 封装好的请求发送工具
+import request from "../utils/request.js";
 
 export default {
   name: "Chat",
@@ -81,10 +82,10 @@ export default {
     const loadHistory = async () => {
       if (!props.sessionId || currentMessages.value.length) return;
       try {
-        const res = await axios.post("/api/history", {
+        const res = await request.post("/history", {
           session_id: props.sessionId,
         });
-        const messages = (res.data.data || []).map((msg) => ({
+        const messages = (res.data || []).map((msg) => ({
           id: msg.id || uuidv4(),
           type: msg.type === "AIMessage" ? "ai" : "human",
           content: msg.content,
@@ -92,6 +93,7 @@ export default {
         emit("updateHistory", props.sessionId, messages);
       } catch (err) {
         console.error("加载历史消息失败:", err);
+        alert("加载历史消息失败: " +  (err.response?.data?.detail || "网络错误"));
       }
     };
 
@@ -109,10 +111,10 @@ export default {
       loading.value = true; // 显示思考动画
 
       try {
-        const res = await axios.post("/api/inference", {
+        const res = await request.post("/inference", {
           queries: [{ question, session_id: props.sessionId }],
         });
-        const aiReply = res.data.data?.[0];
+        const aiReply = res.data?.[0];
         const updated = [
           ...newMessages,
           {

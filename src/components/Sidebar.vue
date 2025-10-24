@@ -3,7 +3,7 @@
     <!-- 顶部：标题 + 新建 -->
     <div class="sidebar-header">
       <h3>我的会话</h3>
-      <button @click="openModal">＋ 新建</button>
+      <button @click="openModal">＋ 新建会话</button>
     </div>
 
     <!-- 中间：会话列表 -->
@@ -39,7 +39,8 @@
 
 <script>
 import { ref } from "vue";
-import axios from "axios";
+// 封装好的请求发送工具
+import request from "../utils/request";
 
 export default {
   name: "Sidebar",
@@ -51,7 +52,6 @@ export default {
   setup(props, { emit }) {
     const showModal = ref(false);
     const newSessionTitle = ref("");
-    const userId = Number(localStorage.getItem("user_id"));
 
     const openModal = () => {
       newSessionTitle.value = "";
@@ -67,22 +67,24 @@ export default {
       closeModal();
     };
 
+    // 创建新会话
     const confirmCreateSession = async () => {
       const title = newSessionTitle.value.trim() || "新对话";
       try {
-        const res = await axios.post("/api/sessions/new", {
-          user_id: userId,
+        const res = await request.post("/sessions/new", {
           title,
         });
-        const newSession = res.data.data;
+        const newSession = res.data;
         emit("sessionCreated", newSession);
         closeModal();
       } catch (err) {
         console.error("创建新会话失败:", err);
+        alert("创建新会话失败: " + (err.response?.data?.detail || "网络错误"));
       }
     };
 
     const logout = () => {
+      localStorage.removeItem("access_token");
       localStorage.removeItem("user_id");
       localStorage.removeItem("session_id");
       window.location.href = "/login"; // 返回登录页
